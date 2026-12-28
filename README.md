@@ -56,7 +56,7 @@ pip install -r requirements-dev.txt
 ruff check . && pytest
 ```
 
-Tests check that training is reproducible (identical probabilities across runs), held-out accuracy is at least 0.85 (typical is 0.93 or higher; the margin keeps library upgrades from making the test flaky), nine canonical samples (textbook Iris rows and per-class means) are classified correctly through the API, and malformed input (missing, negative, out-of-range, non-numeric, unknown fields) is rejected. Any warning fails the test run. CI runs ruff, `pip-audit` and pytest on Python 3.11 and 3.12, and builds the Docker image. Dependabot opens weekly update PRs for pip packages and GitHub Actions.
+Tests check that training is reproducible (identical probabilities across runs), held-out accuracy is at least 0.85 (typical is 0.93 or higher; the margin keeps library upgrades from making the test flaky), nine canonical samples (textbook Iris rows and per-class means) are classified correctly through the API, and malformed input (missing, negative, out-of-range, non-numeric, unknown fields) is rejected. Each runtime pin must match the installed version. Any warning fails the test run. CI runs ruff, `pip-audit` and pytest on Python 3.11 and 3.12, and builds the Docker image. Dependabot opens weekly update PRs for pip packages and GitHub Actions.
 
 ## Limitations / next steps
 
@@ -70,7 +70,11 @@ Tests check that training is reproducible (identical probabilities across runs),
 - **Fixed seed and stratified split.** Every process serves the same model and reports the same held-out accuracy, which makes the tests exact.
 - **Named fields instead of a feature list.** `{"sepal_length": ...}` is self-documenting and lets Pydantic validate each value; `extra: forbid` catches typos.
 - **Sync handler.** `/predict` is a plain `def`, so the scikit-learn call runs in FastAPI's thread pool rather than blocking the event loop.
-- **Exact dependency pins.** NumPy is pinned per Python version because NumPy 2.5 dropped Python 3.11.
+- **Exact dependency pins.** NumPy and scikit-learn are pinned per Python version because NumPy 2.5 and scikit-learn 1.10 dropped Python 3.11. A test checks that each package has exactly one active pin on the running Python and that it is the version actually installed.
+
+## Maintenance history
+
+- **2026-12-20:** Dependabot's scikit-learn 1.10.0 PR (#22) had failed on Python 3.11 for 7 days, because 1.10.0 requires Python 3.12+ and pip could not install it. Open Dependabot PRs older than 7 days: 2 (#20, #22), so the dependency-health score was 0. Revised: scikit-learn now uses the same per-Python split as NumPy (1.9.1 on 3.11, 1.10.0 on 3.12), plus a guard test. The other stale PR (#20, httpx2) failed only because its base predated the FastAPI 0.166.0 bump, which moved to the new `opentelemetry.logs` module; on current `main` all 21 tests pass with httpx2 2.18.1.
 
 ## Security
 
