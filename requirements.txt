@@ -1,5 +1,5 @@
-fastapi==0.166.0
-uvicorn==0.56.0
+fastapi==0.168.4
+uvicorn==0.58.0
 # scikit-learn 1.10 requires Python 3.12+, so 3.11 gets the last release that supports it.
 scikit-learn==1.9.1; python_version < "3.12"
 scikit-learn==1.10.0; python_version >= "3.12"
